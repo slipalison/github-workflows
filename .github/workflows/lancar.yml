@@ -125,7 +125,7 @@ jobs:
       packages: write
     steps:
       - name: Endurecer o runner
-        uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2.21.1
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: block
           allowed-endpoints: >-
@@ -203,15 +203,22 @@ jobs:
           # deploy, a saida de rede e uma lista fechada, e cada destino foi
           # MEDIDO: ensaio do ddc-control em `audit` (run 36432836623), no log
           # do pos-passo do harden-runner (`endpoint called ...`). Os
-          # comentarios ficam aqui fora; dentro do bloco `|` virariam destino.
+          # comentarios ficam aqui fora; dentro do bloco virariam destino.
           #   github.com          o checkout do `Preparar`, historico inteiro
           #   api.github.com      o gh: a tag existe?, o rascunho velho, a
           #                       release e o id dela
           #   uploads.github.com  o `gh release create` subindo os anexos
           #   results-receiver.actions.githubusercontent.com
           #                       `Baixar pacotes`: o servico de artefatos
+          # `>-` E NAO `|`. O agente separa a lista por ESPACO: com uma quebra de
+          # linha entre os destinos ele le um so, com a porta 0, e joga o resto
+          # fora sem avisar. Medido no lancamento do Prumo de 2026-12-28:
+          #   Allowed domains:map[github.com.:[{github.com. 0}] ...]
+          # O job passava porque estes destinos ja sao liberados pelo proprio
+          # agente (abaixo). E o step-security/harden-runner#718, aberto.
+          #
           # O EGRESSO REAL E MAIOR QUE ESTA LISTA. Em `block`, o harden-runner
-          # 2.21.1 libera sozinho os dominios do GitHub que busca em
+          # libera sozinho os dominios do GitHub que busca em
           # api.github.com/meta e mostra no log (`fetched GitHub meta
           # domains`, ensaio 36435174227): github.com, *.github.com (que ja
           # cobre api. e uploads.), *.githubapp.com, ghcr.io e as 20 contas de
@@ -219,7 +226,7 @@ jobs:
           # zip dos artefatos (medido o sa3). A lista abaixo e o que o job USA,
           # medido; o que fica bloqueado e todo o resto da internet.
           egresso: block
-          destinos-liberados: |
+          destinos-liberados: >-
             github.com:443
             api.github.com:443
             uploads.github.com:443
