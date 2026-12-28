@@ -53,11 +53,15 @@ runs:
     # Precisa vir ANTES do checkout: o que ele monitora e a rede do job inteiro,
     # e o checkout ja e trafego de saida.
     #
-    # Dentro de uma composite action o runner avisa `pre execution is not
-    # supported for local action`. O aviso e verdadeiro e o efeito e pequeno: o
-    # harden-runner perde o gancho `pre`, que rodaria antes de tudo, e passa a
-    # instalar o monitor quando este passo roda. Como `preparar` e o PRIMEIRO
-    # passo de todo job, o que fica de fora e so a preparacao do proprio runner.
+    # SO VALE CHAMADA PELO CAMINHO COMPLETO (`slipalison/github-workflows/...@ref`),
+    # que e como todo repositorio chama. O harden-runner instala o agente no
+    # gancho `pre`, e o runner so roda `pre` de composite action remota. Pelo
+    # caminho local (`./.github/actions/preparar`) ele avisa `pre execution is
+    # not supported for local action`, este passo nao instala nada e o job segue
+    # SEM registro e SEM bloqueio, mesmo com `egresso: block`. Medido em
+    # 2026-12-28 (run 52400945799). So o CI deste repositorio chama por `./`, de
+    # proposito: testa a versao do pull request, e nao segura credencial alguma.
+    #
     # A alternativa — repetir o harden-runner solto em cada job, como faz o
     # TranslateReader — devolveria o gancho e traria de volta a duplicacao em
     # doze arquivos que esta action existe para eliminar.
