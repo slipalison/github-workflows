@@ -63,8 +63,8 @@ runs:
     # proposito: testa a versao do pull request, e nao segura credencial alguma.
     #
     # A alternativa — repetir o harden-runner solto em cada job, como faz o
-    # TranslateReader — devolveria o gancho e traria de volta a duplicacao em
-    # doze arquivos que esta action existe para eliminar.
+    # TranslateReader — valeria tambem por `./`, e traria de volta a duplicacao
+    # em doze arquivos que esta action existe para eliminar.
     - name: Endurecer o runner
       uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
       with:
