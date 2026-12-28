@@ -40,7 +40,10 @@ inputs:
     required: false
     default: "audit"
   destinos-liberados:
-    description: "Lista para egresso=block, um `host:porta` por linha"
+    description: >-
+      Lista para egresso=block: `host:porta` separados por ESPACO. Em varias
+      linhas, use `>-` (que troca a quebra por espaco), nunca `|`: o agente nao
+      separa por quebra de linha e ficaria so com o primeiro, na porta 0.
     required: false
     default: ""
 
@@ -59,7 +62,7 @@ runs:
     # TranslateReader — devolveria o gancho e traria de volta a duplicacao em
     # doze arquivos que esta action existe para eliminar.
     - name: Endurecer o runner
-      uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2.21.1
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
       with:
         egress-policy: ${{ inputs.egresso }}
         allowed-endpoints: ${{ inputs.destinos-liberados }}
